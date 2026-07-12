@@ -21,7 +21,14 @@ from app.schemas.admin_analytics import (
 router = APIRouter(prefix="/admin/analytics", tags=["admin-analytics"])
 
 
-@router.get("/summary", response_model=AdminAnalyticsSummaryOut)
+@router.get(
+    "/summary",
+    response_model=AdminAnalyticsSummaryOut,
+    status_code=status.HTTP_200_OK,
+    summary="Get admin analytics summary",
+    description="Return aggregate user, appointment, consultation, prescription, and payment metrics.",
+    responses={200: {"description": "Analytics summary returned"}, 403: {"description": "Admin access required"}},
+)
 def get_summary(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),

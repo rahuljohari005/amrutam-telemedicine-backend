@@ -3,7 +3,7 @@
 ## Authentication and Authorization
 
 - [x] JWT access tokens
-- [x] Refresh token rotation and revocation tracking
+- [x] Refresh token rotation, revocation tracking, and hashed refresh token persistence
 - [x] Role-based access control on protected routes
 - [x] Password hashing with bcrypt
 

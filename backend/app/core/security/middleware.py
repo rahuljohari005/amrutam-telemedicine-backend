@@ -49,10 +49,40 @@ def record_login_failure(request: Request, response: Response) -> None:
         _FAILED_LOGIN_ATTEMPTS[client_ip] = attempts
 
 
-def add_security_headers(response: Response) -> None:
+def _build_csp(request_path: str) -> str:
+    strict_csp = (
+        "default-src 'self'; "
+        "base-uri 'self'; "
+        "frame-ancestors 'none'; "
+        "object-src 'none'; "
+        "img-src 'self'; "
+        "script-src 'self'; "
+        "style-src 'self'; "
+        "font-src 'self'; "
+        "connect-src 'self'"
+    )
+
+    if request_path.startswith("/docs") or request_path.startswith("/redoc"):
+        # FastAPI docs pages rely on jsdelivr CDN assets and inline bootstrap snippets.
+        return (
+            "default-src 'self'; "
+            "base-uri 'self'; "
+            "frame-ancestors 'none'; "
+            "object-src 'none'; "
+            "img-src 'self' data: https://fastapi.tiangolo.com; "
+            "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+            "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+            "font-src 'self' https://cdn.jsdelivr.net; "
+            "connect-src 'self'"
+        )
+
+    return strict_csp
+
+
+def add_security_headers(response: Response, request_path: str) -> None:
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()"
-    response.headers["Content-Security-Policy"] = "default-src 'self'; frame-ancestors 'none'; base-uri 'self'"
+    response.headers["Content-Security-Policy"] = _build_csp(request_path)
     response.headers["Cache-Control"] = "no-store"

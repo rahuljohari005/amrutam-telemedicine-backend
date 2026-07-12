@@ -12,7 +12,14 @@ from app.schemas.prescription import PrescriptionCreate, PrescriptionOut
 router = APIRouter(prefix="/prescriptions", tags=["prescriptions"])
 
 
-@router.post("/", response_model=PrescriptionOut, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/",
+    response_model=PrescriptionOut,
+    status_code=status.HTTP_201_CREATED,
+    summary="Create prescription",
+    description="Create a prescription for a consultation.",
+    responses={201: {"description": "Prescription created"}, 403: {"description": "Not authorized"}, 404: {"description": "Consultation not found"}},
+)
 def create_prescription(
     payload: PrescriptionCreate,
     consultation_id: int | None = None,
@@ -44,7 +51,14 @@ def create_prescription(
     return PrescriptionOut.model_validate(prescription)
 
 
-@router.get("/", response_model=list[PrescriptionOut])
+@router.get(
+    "/",
+    response_model=list[PrescriptionOut],
+    status_code=status.HTTP_200_OK,
+    summary="List prescriptions",
+    description="List prescriptions visible to the authenticated user with optional filters.",
+    responses={200: {"description": "Prescriptions returned"}},
+)
 def list_prescriptions(
     search: str | None = None,
     doctor_id: int | None = None,

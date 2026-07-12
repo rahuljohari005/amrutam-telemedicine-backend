@@ -28,14 +28,15 @@ export default function DashboardPage() {
           <div className="max-w-2xl">
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-blue-400/20 bg-blue-500/10 px-3 py-1 text-sm text-blue-300">
               <Sparkles size={16} />
-              AI-first field execution
+              Telemedicine field execution
             </div>
             <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
               Log interactions with clinical precision and AI acceleration.
             </h1>
             <p className="mt-4 text-lg text-slate-400">
               Capture insights from structured forms or a conversational
-              assistant and turn them into trusted CRM records instantly.
+              assistant and turn them into trusted telemedicine records
+              instantly.
             </p>
           </div>
           <Link

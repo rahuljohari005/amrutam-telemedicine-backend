@@ -18,6 +18,8 @@ Set these before deployment:
 - LOGIN_RATE_LIMIT_MAX (optional)
 - LOGIN_RATE_LIMIT_WINDOW_SECONDS (optional)
 - CACHE_TTL_SECONDS (optional)
+- REDIS_URL (optional)
+- OTEL_EXPORT_CONSOLE (optional)
 
 ## 3. Build and Run with Compose
 

@@ -6,7 +6,7 @@ from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
-    app_name: str = "AI-First CRM API"
+    app_name: str = "Amrutam Telemedicine API"
     environment: Literal["development", "testing", "production"] = "development"
     database_url: str = os.getenv("DATABASE_URL", "sqlite:///./telemedicine.db")
     secret_key: str = os.getenv("SECRET_KEY", "dev-secret-change-me-min-32-characters")

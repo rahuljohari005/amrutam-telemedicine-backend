@@ -10,7 +10,14 @@ from app.schemas.audit_log import AuditLogOut
 router = APIRouter(prefix="/audit-logs", tags=["audit-logs"])
 
 
-@router.get("/", response_model=list[AuditLogOut])
+@router.get(
+    "/",
+    response_model=list[AuditLogOut],
+    status_code=status.HTTP_200_OK,
+    summary="List audit logs",
+    description="List audit logs for administrators.",
+    responses={200: {"description": "Audit logs returned"}, 403: {"description": "Admin access required"}},
+)
 def list_audit_logs(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),

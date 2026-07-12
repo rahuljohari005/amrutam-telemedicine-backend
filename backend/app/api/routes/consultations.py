@@ -18,7 +18,14 @@ from app.schemas.prescription import PrescriptionCreate, PrescriptionOut
 router = APIRouter(prefix="/consultations", tags=["consultations"])
 
 
-@router.post("/", response_model=ConsultationOut, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/",
+    response_model=ConsultationOut,
+    status_code=status.HTTP_201_CREATED,
+    summary="Create consultation",
+    description="Create a consultation record linked to an appointment.",
+    responses={201: {"description": "Consultation created"}, 403: {"description": "Not authorized"}, 404: {"description": "Appointment not found"}},
+)
 def create_consultation(
     payload: ConsultationCreate,
     db: Session = Depends(get_db),
@@ -54,7 +61,14 @@ def create_consultation(
     return ConsultationOut.model_validate(consultation)
 
 
-@router.get("/", response_model=list[ConsultationOut])
+@router.get(
+    "/",
+    response_model=list[ConsultationOut],
+    status_code=status.HTTP_200_OK,
+    summary="List consultations",
+    description="List consultations for the authenticated user with optional search, filtering, and pagination.",
+    responses={200: {"description": "Consultations returned"}},
+)
 def list_consultations(
     search: str | None = None,
     status_filter: str | None = Query(default=None, alias="status"),
@@ -90,7 +104,14 @@ def list_consultations(
     return response
 
 
-@router.get("/{consultation_id}", response_model=ConsultationOut)
+@router.get(
+    "/{consultation_id}",
+    response_model=ConsultationOut,
+    status_code=status.HTTP_200_OK,
+    summary="Get consultation",
+    description="Get consultation details by ID with role-based access checks.",
+    responses={200: {"description": "Consultation returned"}, 403: {"description": "Not authorized"}, 404: {"description": "Consultation not found"}},
+)
 def get_consultation(
     consultation_id: int,
     db: Session = Depends(get_db),
@@ -110,7 +131,14 @@ def get_consultation(
     return ConsultationOut.model_validate(consultation)
 
 
-@router.patch("/{consultation_id}", response_model=ConsultationOut)
+@router.patch(
+    "/{consultation_id}",
+    response_model=ConsultationOut,
+    status_code=status.HTTP_200_OK,
+    summary="Update consultation",
+    description="Update consultation fields such as summary, diagnosis, or status.",
+    responses={200: {"description": "Consultation updated"}, 403: {"description": "Not authorized"}, 404: {"description": "Consultation not found"}},
+)
 def update_consultation(
     consultation_id: int,
     payload: ConsultationUpdate,
@@ -145,7 +173,14 @@ def update_consultation(
     return ConsultationOut.model_validate(consultation)
 
 
-@router.post("/{consultation_id}/prescriptions", response_model=PrescriptionOut, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/{consultation_id}/prescriptions",
+    response_model=PrescriptionOut,
+    status_code=status.HTTP_201_CREATED,
+    summary="Create consultation prescription",
+    description="Create a prescription under a consultation.",
+    responses={201: {"description": "Prescription created"}, 403: {"description": "Not authorized"}, 404: {"description": "Consultation not found"}},
+)
 def create_consultation_prescription(
     consultation_id: int,
     payload: PrescriptionCreate,

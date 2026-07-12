@@ -18,7 +18,14 @@ from app.schemas.appointment import AppointmentCreate, AppointmentOut
 router = APIRouter(prefix="/appointments", tags=["appointments"])
 
 
-@router.get("/", response_model=list[AppointmentOut])
+@router.get(
+    "/",
+    response_model=list[AppointmentOut],
+    status_code=status.HTTP_200_OK,
+    summary="List appointments",
+    description="List appointments for the authenticated user with optional search, filtering, and pagination.",
+    responses={200: {"description": "Appointments returned"}, 403: {"description": "Not authorized"}},
+)
 def list_appointments(
     search: str | None = None,
     status_filter: str | None = Query(default=None, alias="status"),
@@ -63,7 +70,14 @@ def list_appointments(
     return response
 
 
-@router.post("/", response_model=AppointmentOut, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/",
+    response_model=AppointmentOut,
+    status_code=status.HTTP_201_CREATED,
+    summary="Create appointment",
+    description="Book an appointment using an idempotency key and an available slot.",
+    responses={201: {"description": "Appointment created"}, 200: {"description": "Idempotent replay returned existing appointment"}, 400: {"description": "Invalid slot-doctor combination"}, 403: {"description": "Only patients can book"}, 409: {"description": "Selected slot unavailable"}},
+)
 def create_appointment(
     payload: AppointmentCreate,
     db: Session = Depends(get_db),

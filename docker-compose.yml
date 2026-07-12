@@ -4,14 +4,14 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: ai_crm
+      POSTGRES_DB: telemedicine
     ports:
       - "5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - telemedicine_postgres_data:/var/lib/postgresql/data
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d ai_crm"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d telemedicine"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -21,7 +21,7 @@ services:
       context: .
       dockerfile: docker/Dockerfile.backend
     environment:
-      DATABASE_URL: postgresql+psycopg://postgres:postgres@db:5432/ai_crm
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@db:5432/telemedicine
     depends_on:
       - db
     ports:
@@ -59,4 +59,4 @@ services:
       retries: 3
 
 volumes:
-  postgres_data:
+  telemedicine_postgres_data:

@@ -8,6 +8,7 @@
 - Metrics: `GET /metrics`
 - OpenAPI: `GET /openapi.json`
 - Swagger UI: `GET /docs`
+- ReDoc: `GET /redoc`
 
 ## Auth
 
@@ -30,6 +31,7 @@
 - `GET /api/v1/consultations/{consultation_id}`
 - `PATCH /api/v1/consultations/{consultation_id}`
 - `POST /api/v1/consultations/{consultation_id}/prescriptions`
+- `POST /api/v1/prescriptions/`
 - `GET /api/v1/prescriptions/`
 
 ## Financial and Notifications
@@ -43,3 +45,8 @@
 
 - `GET /api/v1/admin/analytics/summary`
 - `GET /api/v1/audit-logs/`
+
+## Interactions
+
+- `POST /api/v1/interactions/`
+- `GET /api/v1/interactions/`

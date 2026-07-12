@@ -36,13 +36,18 @@ openapi_tags = [
     {"name": "notifications", "description": "User notification inbox."},
     {"name": "audit-logs", "description": "Administrative audit log access."},
     {"name": "admin-analytics", "description": "Administrative usage analytics."},
-    {"name": "interactions", "description": "Legacy interaction logging flow."},
+    {"name": "interactions", "description": "Interaction logging flow."},
+    {"name": "platform", "description": "Platform health and observability endpoints."},
 ]
 
 app = FastAPI(
     title=settings.app_name,
     version="1.0.0",
-    description="Production telemedicine backend API for scheduling, consultations, payments, and operational controls.",
+    description=(
+        "Production-grade backend for Amrutam's Telemedicine Platform supporting authentication, doctor "
+        "availability, appointment booking, consultations, prescriptions, payments, audit logs, notifications, "
+        "analytics, observability, and security."
+    ),
     openapi_tags=openapi_tags,
 )
 
@@ -80,7 +85,7 @@ async def security_middleware(request: Request, call_next) -> Response:
         if rate_limit_response is not None:
             rate_limit_response.headers["X-Request-Id"] = request_id
             rate_limit_response.headers["X-Trace-Id"] = trace_id
-            add_security_headers(rate_limit_response)
+            add_security_headers(rate_limit_response, request.url.path)
             record_http_request(
                 request.method,
                 request.url.path,
@@ -97,7 +102,7 @@ async def security_middleware(request: Request, call_next) -> Response:
         response.headers["X-Request-Id"] = request_id
         response.headers["X-Trace-Id"] = trace_id
         record_login_failure(request, response)
-        add_security_headers(response)
+        add_security_headers(response, request.url.path)
         record_http_request(
             request.method,
             request.url.path,
@@ -117,16 +122,37 @@ def startup_event() -> None:
     init_db()
 
 
-@app.get("/health")
+@app.get(
+    "/health",
+    status_code=200,
+    summary="Health check",
+    description="Liveness probe endpoint for service health.",
+    tags=["platform"],
+    responses={200: {"description": "Service is healthy"}},
+)
 def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@app.get("/readyz")
+@app.get(
+    "/readyz",
+    status_code=200,
+    summary="Readiness check",
+    description="Readiness probe endpoint indicating service readiness.",
+    tags=["platform"],
+    responses={200: {"description": "Service is ready"}},
+)
 def readiness() -> dict[str, str]:
     return {"status": "ready"}
 
 
-@app.get("/metrics")
+@app.get(
+    "/metrics",
+    status_code=200,
+    summary="Metrics endpoint",
+    description="Prometheus-compatible metrics endpoint.",
+    tags=["platform"],
+    responses={200: {"description": "Metrics returned"}},
+)
 def metrics() -> Response:
     return Response(content=render_metrics(), media_type="text/plain; version=0.0.4")

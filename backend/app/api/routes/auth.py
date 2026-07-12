@@ -42,7 +42,14 @@ def get_current_user(
     return user
 
 
-@router.post("/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/register",
+    response_model=UserOut,
+    status_code=status.HTTP_201_CREATED,
+    summary="Register a user",
+    description="Create a new user account for telemedicine access.",
+    responses={201: {"description": "User registered"}, 400: {"description": "Email already registered"}, 403: {"description": "Admin self-registration disabled"}},
+)
 def register_user(payload: UserRegister, db: Session = Depends(get_db)) -> UserOut:
     if payload.role == "admin" and not settings.testing:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin self-registration is disabled")
@@ -63,7 +70,14 @@ def register_user(payload: UserRegister, db: Session = Depends(get_db)) -> UserO
     return UserOut.model_validate(user)
 
 
-@router.post("/login", response_model=TokenResponse)
+@router.post(
+    "/login",
+    response_model=TokenResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Authenticate user",
+    description="Authenticate a user and issue access and refresh tokens.",
+    responses={200: {"description": "Authentication successful"}, 401: {"description": "Invalid credentials"}},
+)
 def login(payload: UserLogin, db: Session = Depends(get_db)) -> TokenResponse:
     user = db.query(User).filter(User.email == str(payload.email)).first()
     if not user or not verify_password(payload.password, user.password_hash):
@@ -84,7 +98,14 @@ def login(payload: UserLogin, db: Session = Depends(get_db)) -> TokenResponse:
     return TokenResponse(access_token=access_token, refresh_token=refresh_token)
 
 
-@router.post("/refresh", response_model=TokenResponse)
+@router.post(
+    "/refresh",
+    response_model=TokenResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Refresh tokens",
+    description="Rotate refresh token and issue a new access token pair.",
+    responses={200: {"description": "Token refresh successful"}, 400: {"description": "Missing refresh token"}, 401: {"description": "Invalid or revoked refresh token"}},
+)
 def refresh(payload: dict[str, str], db: Session = Depends(get_db)) -> TokenResponse:
     token = payload.get("refresh_token")
     if not token:
@@ -124,6 +145,13 @@ def refresh(payload: dict[str, str], db: Session = Depends(get_db)) -> TokenResp
     return TokenResponse(access_token=access_token, refresh_token=new_refresh_token)
 
 
-@router.get("/me", response_model=UserOut)
+@router.get(
+    "/me",
+    response_model=UserOut,
+    status_code=status.HTTP_200_OK,
+    summary="Get current user",
+    description="Return the authenticated user's profile.",
+    responses={200: {"description": "Authenticated user profile"}, 401: {"description": "Invalid or missing token"}},
+)
 def me(current_user: User = Depends(get_current_user)) -> UserOut:
     return UserOut.model_validate(current_user)

@@ -10,7 +10,14 @@ from app.schemas.availability import AvailabilitySlotCreate, AvailabilitySlotOut
 router = APIRouter(prefix="/availability", tags=["availability"])
 
 
-@router.post("/slots", response_model=AvailabilitySlotOut, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/slots",
+    response_model=AvailabilitySlotOut,
+    status_code=status.HTTP_201_CREATED,
+    summary="Create availability slot",
+    description="Create a doctor availability slot for appointment booking.",
+    responses={201: {"description": "Availability slot created"}, 403: {"description": "Only doctors can create slots"}},
+)
 def create_slot(
     payload: AvailabilitySlotCreate,
     db: Session = Depends(get_db),
@@ -31,7 +38,14 @@ def create_slot(
     return AvailabilitySlotOut.model_validate(slot)
 
 
-@router.get("/slots", response_model=list[AvailabilitySlotOut])
+@router.get(
+    "/slots",
+    response_model=list[AvailabilitySlotOut],
+    status_code=status.HTTP_200_OK,
+    summary="List available slots",
+    description="List all currently available doctor slots.",
+    responses={200: {"description": "Available slots returned"}},
+)
 def list_slots(db: Session = Depends(get_db)) -> list[AvailabilitySlotOut]:
     slots = db.query(AvailabilitySlot).filter(AvailabilitySlot.status == "available").all()
     return [AvailabilitySlotOut.model_validate(slot) for slot in slots]

@@ -13,7 +13,14 @@ from app.schemas.payment import PaymentCreate, PaymentOut
 router = APIRouter(prefix="/payments", tags=["payments"])
 
 
-@router.post("/", response_model=PaymentOut, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/",
+    response_model=PaymentOut,
+    status_code=status.HTTP_201_CREATED,
+    summary="Create payment",
+    description="Record a payment for an appointment owned by the authenticated patient.",
+    responses={201: {"description": "Payment created"}, 403: {"description": "Not authorized"}, 404: {"description": "Appointment not found"}},
+)
 def create_payment(
     payload: PaymentCreate,
     db: Session = Depends(get_db),
@@ -63,7 +70,14 @@ def create_payment(
     return PaymentOut.model_validate(payment)
 
 
-@router.get("/", response_model=list[PaymentOut])
+@router.get(
+    "/",
+    response_model=list[PaymentOut],
+    status_code=status.HTTP_200_OK,
+    summary="List payments",
+    description="List payments visible to the authenticated user with optional filters.",
+    responses={200: {"description": "Payments returned"}, 403: {"description": "Not authorized"}},
+)
 def list_payments(
     doctor_id: int | None = None,
     patient_id: int | None = None,

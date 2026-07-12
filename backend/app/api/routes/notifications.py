@@ -12,7 +12,14 @@ from app.schemas.notification import NotificationOut
 router = APIRouter(prefix="/notifications", tags=["notifications"])
 
 
-@router.get("/", response_model=list[NotificationOut])
+@router.get(
+    "/",
+    response_model=list[NotificationOut],
+    status_code=status.HTTP_200_OK,
+    summary="List notifications",
+    description="List notifications for the authenticated user.",
+    responses={200: {"description": "Notifications returned"}},
+)
 def list_notifications(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -21,7 +28,14 @@ def list_notifications(
     return [NotificationOut.model_validate(item) for item in notifications]
 
 
-@router.patch("/{notification_id}/read", response_model=NotificationOut)
+@router.patch(
+    "/{notification_id}/read",
+    response_model=NotificationOut,
+    status_code=status.HTTP_200_OK,
+    summary="Mark notification as read",
+    description="Mark a notification as read for the owning user.",
+    responses={200: {"description": "Notification updated"}, 403: {"description": "Not authorized"}, 404: {"description": "Notification not found"}},
+)
 def mark_notification_read(
     notification_id: int,
     db: Session = Depends(get_db),

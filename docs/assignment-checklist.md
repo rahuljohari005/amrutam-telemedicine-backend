@@ -15,7 +15,7 @@
 - ✅ Audit logs
 - ✅ Payments
 - ✅ Notifications
-- ✅ OpenAPI / Swagger
+- ✅ OpenAPI / Swagger / ReDoc
 - ✅ Metrics endpoint
 - ✅ Structured request logging
 - ✅ Tracing (OpenTelemetry-capable middleware + trace IDs)
@@ -26,7 +26,7 @@
 
 - ✅ Input validation with Pydantic schemas
 - ✅ Environment-based secrets/config
-- ✅ Secure response headers
+- ✅ Secure response headers and route-aware CSP
 - ✅ OWASP-focused controls (access control, auth, logging, misconfiguration hardening)
 - ✅ Encryption strategy documentation (JWT signing + password hashing described in security docs)
 

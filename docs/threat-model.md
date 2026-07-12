@@ -22,7 +22,7 @@ The threat model covers the FastAPI backend and related deployment artifacts for
 ### 1. Credential stuffing and brute-force login
 
 - Threat: attacker repeatedly attempts credential guesses.
-- Mitigations: login rate limiting middleware, hashed passwords, tokenized session model.
+- Mitigations: login rate limiting middleware, bcrypt password hashing, JWT tokens with hashed refresh token storage.
 
 ### 2. Horizontal privilege escalation
 

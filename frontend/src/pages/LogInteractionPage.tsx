@@ -332,7 +332,7 @@ export default function LogInteractionPage() {
             <div className="rounded-2xl border border-white/10 bg-slate-950/40 p-4">
               <p className="font-medium text-white">Validated</p>
               <p className="mt-1">
-                Record is normalized for downstream CRM workflows.
+                Record is normalized for downstream telemedicine workflows.
               </p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-slate-950/40 p-4">

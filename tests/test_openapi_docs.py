@@ -31,4 +31,4 @@ def test_openapi_and_docs_endpoints_are_available() -> None:
     assert openapi_response.status_code == 200
     assert docs_response.status_code == 200
     assert redoc_response.status_code == 200
-    assert openapi_response.json()["info"]["title"] == "AI-First CRM API"
+    assert openapi_response.json()["info"]["title"] == "Amrutam Telemedicine API"

@@ -15,7 +15,7 @@ export default function Layout() {
             <Activity size={22} />
           </div>
           <div>
-            <p className="text-lg font-semibold">AI-First CRM</p>
+            <p className="text-lg font-semibold">Amrutam Telemedicine</p>
             <p className="text-sm text-slate-400">HCP Interaction Suite</p>
           </div>
         </div>

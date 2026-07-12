@@ -1,9 +1,14 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from app.api.routes.auth import get_current_user
+from app.core.cache import get_cached_value, invalidate_cache_prefix, set_cached_value
 from app.core.database import get_db
 from app.models.appointment import Appointment
+from app.models.audit_log import AuditLog
 from app.models.consultation import Consultation
 from app.models.prescription import Prescription
 from app.models.user import User
@@ -34,22 +39,55 @@ def create_consultation(
         diagnosis=payload.diagnosis,
         status=payload.status,
     )
+    audit_log = AuditLog(
+        actor_id=current_user.id,
+        action="consultation_created",
+        entity_type="consultation",
+        entity_id=None,
+        details="Consultation created",
+    )
     db.add(consultation)
+    db.add(audit_log)
     db.commit()
     db.refresh(consultation)
+    invalidate_cache_prefix("consultations:list:")
     return ConsultationOut.model_validate(consultation)
 
 
 @router.get("/", response_model=list[ConsultationOut])
 def list_consultations(
+    search: str | None = None,
+    status_filter: str | None = Query(default=None, alias="status"),
+    limit: int = Query(default=50, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
-) -> list[ConsultationOut]:
+) -> list[ConsultationOut] | JSONResponse:
+    cache_key = f"consultations:list:{current_user.role}:{current_user.id}:{search}:{status_filter}:{limit}:{offset}"
+    cached_consultations = get_cached_value(cache_key)
+    if cached_consultations is not None:
+        cached_response = JSONResponse(content=cached_consultations)
+        cached_response.headers["X-Cache"] = "HIT"
+        return cached_response
+
+    query = db.query(Consultation)
     if current_user.role == "patient":
-        consultations = db.query(Consultation).filter(Consultation.patient_id == current_user.id).all()
+        query = query.filter(Consultation.patient_id == current_user.id)
     else:
-        consultations = db.query(Consultation).filter(Consultation.doctor_id == current_user.id).all()
-    return [ConsultationOut.model_validate(item) for item in consultations]
+        query = query.filter(Consultation.doctor_id == current_user.id)
+
+    if search:
+        search_term = f"%{search.lower()}%"
+        query = query.filter(or_(Consultation.summary.ilike(search_term), Consultation.diagnosis.ilike(search_term)))
+    if status_filter:
+        query = query.filter(Consultation.status == status_filter)
+
+    consultations = query.order_by(Consultation.created_at.desc()).offset(offset).limit(limit).all()
+    payload = jsonable_encoder([ConsultationOut.model_validate(item) for item in consultations])
+    set_cached_value(cache_key, payload)
+    response = JSONResponse(content=payload)
+    response.headers["X-Cache"] = "MISS"
+    return response
 
 
 @router.get("/{consultation_id}", response_model=ConsultationOut)
@@ -93,8 +131,17 @@ def update_consultation(
     for field, value in update_data.items():
         setattr(consultation, field, value)
 
+    audit_log = AuditLog(
+        actor_id=current_user.id,
+        action="consultation_updated",
+        entity_type="consultation",
+        entity_id=consultation.id,
+        details=f"Updated consultation status to {consultation.status}",
+    )
+    db.add(audit_log)
     db.commit()
     db.refresh(consultation)
+    invalidate_cache_prefix("consultations:list:")
     return ConsultationOut.model_validate(consultation)
 
 

@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+import uuid
 from typing import Any
 
 import bcrypt
@@ -27,7 +28,7 @@ def create_access_token(subject: str, role: str) -> str:
 
 def create_refresh_token(subject: str) -> str:
     expires_at = datetime.now(timezone.utc) + timedelta(days=settings.refresh_token_expire_days)
-    payload = {"sub": subject, "type": "refresh", "exp": int(expires_at.timestamp())}
+    payload = {"sub": subject, "type": "refresh", "exp": int(expires_at.timestamp()), "jti": uuid.uuid4().hex}
     return jwt.encode(payload, settings.secret_key, algorithm=settings.algorithm)
 
 

@@ -1,11 +1,12 @@
 from pydantic import BaseModel, ConfigDict, Field
+from typing import Literal
 
 
 class UserRegister(BaseModel):
     email: str
     password: str = Field(..., min_length=8)
     full_name: str = Field(..., min_length=2)
-    role: str = "patient"
+    role: Literal["patient", "doctor", "admin"] = "patient"
 
 
 class UserLogin(BaseModel):

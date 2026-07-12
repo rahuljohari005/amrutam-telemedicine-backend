@@ -1,10 +1,12 @@
 from datetime import datetime, timezone
+import hashlib
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.core.config import get_settings
 from app.core.security.auth import (
     create_access_token,
     create_refresh_token,
@@ -18,6 +20,11 @@ from app.schemas.auth import TokenResponse, UserLogin, UserOut, UserRegister
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 security = HTTPBearer()
+settings = get_settings()
+
+
+def _token_hash(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
 def get_current_user(
@@ -37,6 +44,9 @@ def get_current_user(
 
 @router.post("/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)
 def register_user(payload: UserRegister, db: Session = Depends(get_db)) -> UserOut:
+    if payload.role == "admin" and not settings.testing:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin self-registration is disabled")
+
     existing = db.query(User).filter(User.email == payload.email).first()
     if existing:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email already registered")
@@ -65,7 +75,7 @@ def login(payload: UserLogin, db: Session = Depends(get_db)) -> TokenResponse:
     refresh_payload = decode_token(refresh_token)
     refresh_record = RefreshToken(
         user_id=user.id,
-        token=refresh_token,
+        token_hash=_token_hash(refresh_token),
         expires_at=datetime.fromtimestamp(int(refresh_payload["exp"]), tz=timezone.utc),
     )
     db.add(refresh_record)
@@ -88,7 +98,8 @@ def refresh(payload: dict[str, str], db: Session = Depends(get_db)) -> TokenResp
     if data.get("type") != "refresh":
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid refresh token")
 
-    record = db.query(RefreshToken).filter(RefreshToken.token == token, RefreshToken.revoked.is_(False)).first()
+    token_hash = _token_hash(token)
+    record = db.query(RefreshToken).filter(RefreshToken.token_hash == token_hash, RefreshToken.revoked.is_(False)).first()
     if not record:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Refresh token revoked")
 
@@ -98,9 +109,16 @@ def refresh(payload: dict[str, str], db: Session = Depends(get_db)) -> TokenResp
 
     access_token = create_access_token(str(user.id), user.role)
     new_refresh_token = create_refresh_token(str(user.id))
-    record.token = new_refresh_token
-    record.revoked = False
+    new_payload = decode_token(new_refresh_token)
+    record.revoked = True
+    replacement_record = RefreshToken(
+        user_id=user.id,
+        token_hash=_token_hash(new_refresh_token),
+        expires_at=datetime.fromtimestamp(int(new_payload["exp"]), tz=timezone.utc),
+        revoked=False,
+    )
     db.add(record)
+    db.add(replacement_record)
     db.commit()
 
     return TokenResponse(access_token=access_token, refresh_token=new_refresh_token)

@@ -1,25 +1,76 @@
-# AI-First CRM
+# Telemedicine Backend Platform
 
-AI-First CRM is a production-grade HCP interaction logging platform for pharmaceutical sales teams. It combines a polished React experience with FastAPI services and a LangGraph-powered AI assistant for structured summaries and follow-up recommendations.
+Production-oriented telemedicine backend with booking, consultations, prescriptions, payments, notifications, auditability, observability, and hardened container deployment.
 
-## Architecture
+## Features
 
-- Frontend: React 19 + TypeScript + Redux Toolkit + Tailwind CSS + React Hook Form + Zod
-- Backend: FastAPI + SQLAlchemy + Pydantic + PostgreSQL
-- AI: LangGraph with tool-oriented workflows and structured responses
-- Infrastructure: Docker + Docker Compose
+- JWT auth + refresh tokens + RBAC
+- Doctor availability and idempotent appointment booking
+- Consultation lifecycle management
+- Prescription module
+- Payment recording and listing
+- Notification inbox and read tracking
+- Search, filtering, and pagination for list APIs
+- Admin analytics and audit logs
+- Security hardening (rate limiting + secure headers)
+- Observability (request IDs, trace IDs, structured logs, metrics)
+- OpenAPI/Swagger docs
 
-## Quick start
+## Tech Stack
 
-1. Install frontend dependencies: `cd frontend && npm install`
-2. Install backend dependencies: `cd backend && pip install -r requirements.txt`
-3. Start PostgreSQL via Docker: `docker compose up -d db`
-4. Start the backend: `cd backend && uvicorn app.main:app --reload --port 8000`
-5. Start the frontend: `cd frontend && npm run dev`
+- FastAPI, SQLAlchemy, Pydantic
+- PostgreSQL (via Docker Compose)
+- Pytest, Ruff, MyPy
+- GitHub Actions CI
 
-## Demo flow
+## Quick Start (Local)
 
-- Open the dashboard and create a new HCP interaction.
-- Use the structured form to capture the meeting details.
-- Use the AI panel to generate follow-up recommendations.
-- Review the interaction timeline and saved records.
+```bash
+cd backend
+pip install -r requirements.txt
+python -m uvicorn app.main:app --reload --port 8000
+```
+
+Open:
+
+- API docs: http://localhost:8000/docs
+- Health: http://localhost:8000/health
+- Metrics: http://localhost:8000/metrics
+
+## Docker Compose
+
+```bash
+docker compose build
+docker compose up -d
+```
+
+Services:
+
+- Frontend: http://localhost:3000
+- Backend: http://localhost:8000
+- Postgres: localhost:5432
+
+## Quality Gates
+
+```bash
+python -m ruff check backend tests
+python -m mypy backend
+python -m pytest -q
+```
+
+## Project Documentation
+
+- Architecture: [docs/architecture.md](docs/architecture.md)
+- API: [docs/api.md](docs/api.md)
+- ER diagram: [docs/er-diagram.md](docs/er-diagram.md)
+- Booking sequence: [docs/booking-sequence-diagram.md](docs/booking-sequence-diagram.md)
+- Threat model: [docs/threat-model.md](docs/threat-model.md)
+- Security checklist: [docs/security-checklist.md](docs/security-checklist.md)
+- Deployment guide: [docs/deployment-guide.md](docs/deployment-guide.md)
+
+## Submission Status
+
+- Backend features implemented and tested
+- CI workflow included
+- Docker setup hardened for production baseline
+- Required architecture/security/deployment docs included

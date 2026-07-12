@@ -1,4 +1,5 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from app.api.routes.auth import get_current_user
@@ -45,13 +46,35 @@ def create_prescription(
 
 @router.get("/", response_model=list[PrescriptionOut])
 def list_prescriptions(
+    search: str | None = None,
+    doctor_id: int | None = None,
+    patient_id: int | None = None,
+    limit: int = Query(default=50, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> list[PrescriptionOut]:
+    query = db.query(Prescription)
     if current_user.role == "patient":
-        prescriptions = db.query(Prescription).filter(Prescription.patient_id == current_user.id).all()
+        query = query.filter(Prescription.patient_id == current_user.id)
     elif current_user.role in {"doctor", "admin"}:
-        prescriptions = db.query(Prescription).filter(Prescription.doctor_id == current_user.id).all()
+        if current_user.role == "doctor":
+            query = query.filter(Prescription.doctor_id == current_user.id)
     else:
-        prescriptions = []
+        return []
+
+    if search:
+        search_term = f"%{search.lower()}%"
+        query = query.filter(
+            or_(
+                Prescription.medication_name.ilike(search_term),
+                Prescription.instructions.ilike(search_term),
+            )
+        )
+    if doctor_id is not None:
+        query = query.filter(Prescription.doctor_id == doctor_id)
+    if patient_id is not None:
+        query = query.filter(Prescription.patient_id == patient_id)
+
+    prescriptions = query.order_by(Prescription.created_at.desc()).offset(offset).limit(limit).all()
     return [PrescriptionOut.model_validate(item) for item in prescriptions]

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Amrutam Telemedicine Platform
 
 ## Project Overview
@@ -168,3 +169,6 @@ python -m mypy backend
 - [docs/security-checklist.md](docs/security-checklist.md)
 - [docs/deployment-guide.md](docs/deployment-guide.md)
 - [docs/assignment-checklist.md](docs/assignment-checklist.md)
+=======
+# amrutam-telemedicine-backend
+>>>>>>> 5e33681e6004df46eac6beb2c542864dd720eae3
